@@ -916,7 +916,7 @@
             const chatWidget = document.getElementById('chat-widget-box');
 
             if (!user) {
-                bar.innerHTML = "🔴 Sesión Escolar Inactiva";
+                bar.innerHTML = "Sesión Escolar Inactiva";
                 nav.style.display = "none";
                 chatWidget.style.display = "none";
                 return;
@@ -924,7 +924,7 @@
 
             nav.style.display = "block";
             chatWidget.style.display = "block";
-            bar.innerHTML = `🟢 <b>${user.nombre}</b> [${user.role.toUpperCase()}] <button class="btn-logout" onclick="auth.signOut()">Salir</button>`;
+            bar.innerHTML = `<b>${user.nombre}</b> [${user.role.toUpperCase()}] <button class="btn-logout" onclick="auth.signOut()">Salir</button>`;
 
             document.querySelectorAll('.admin-only').forEach(el => el.style.display = user.role === 'administrador' ? 'block' : 'none');
             document.querySelectorAll('.student-only').forEach(el => el.style.display = user.role === 'estudiante' ? 'block' : 'none');

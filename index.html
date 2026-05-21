@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNotifica UdeG - Sistema en la Nube con Firebase</title>
+    <style>
+        /* --- VARIABLES DE DISEÑO (TEMA CLARO / OSCURO) --- */
+        :root {
+            --primary-color: #0f2537;
+            /* Inspirado en el azul institucional UdeG */
+            --secondary-color: #927524;
+            /* Dorado Universitario UdeG */
+            --accent-color: #319795;
+            --bg-main: #f7fafc;
+            --bg-card: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --bg-input: #ffffff;
+            --badge-pending: #feebc8;
+            --badge-pending-text: #c05621;
+            --badge-success: #c6f6d5;
+            --badge-success-text: #22543d;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #1a202c;
+            --secondary-color: #d69e2e;
+            --accent-color: #4fd1c5;
+            --bg-main: #171923;
+            --bg-card: #2d3748;
+            --text-main: #f7fafc;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            --bg-input: #4a5568;
+            --badge-pending: #7b341e;
+            --badge-pending-text: #fbd38d;
+            --badge-success: #234e52;
+            --badge-success-text: #9ae6b4;
+        }
+
+        /* --- ESTILOS GLOBALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER Y SESIÓN --- */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-status-bar {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-logout {
+            background: #e53e3e;
+            border: none;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover,
+        nav a.active-nav {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- VISTAS --- */
+        .page-view {
+            display: none;
+        }
+
+        .page-view.active-view {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        h2,
+        h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* --- SECCIÓN DE AUTENTICACIÓN --- */
+        .auth-box {
+            max-width: 450px;
+            margin: 4rem auto;
+            overflow: hidden;
+        }
+
+        .auth-toggle {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-toggle span {
+            padding: 0.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-muted);
+            transition: color 0.3s, border-bottom 0.3s;
+        }
+
+        .auth-toggle .active-auth {
+            border-bottom: 3px solid var(--secondary-color);
+            color: var(--secondary-color);
+        }
+
+        .animated-field {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-10px);
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, transform 0.4s ease, margin-bottom 0.4s ease;
+            margin-bottom: 0;
+        }
+
+        .animated-field.show-field {
+            max-height: 100px;
+            opacity: 1;
+            transform: translateY(0);
+            margin-bottom: 1rem;
+        }
+
+        /* --- TIENDITA VIRTUAL --- */
+        .grid-tramites {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .item-tramite {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 0.6rem 0;
+        }
+
+        /* --- TABLAS Y REGISTROS --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            background: var(--bg-card);
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .badge-pending {
+            background-color: var(--badge-pending);
+            color: var(--badge-pending-text);
+        }
+
+        .badge-success {
+            background-color: var(--badge-success);
+            color: var(--badge-success-text);
+        }
+
+        /* --- COMPONENTES GENERALES --- */
+        .btn-action {
+            background-color: var(--primary-color);
+            color: white;
+            border: 1px solid var(--secondary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-action:hover {
+            filter: brightness(1.2);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: 100%;
+            margin-top: 5px;
+            background-color: var(--secondary-color);
+            border: none;
+        }
+
+        .btn-success {
+            background-color: #38a169;
+            width: auto;
+            border: none;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border-radius: 4px;
+        }
+
+        /* Slider de Imágenes Institucionales */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9);
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide1 {
+            background: linear-gradient(rgba(15, 37, 55, 0.6), rgba(15, 37, 55, 0.6)), url('https://picsum.photos/id/201/1200/400') no-repeat center/cover;
+        }
+
+        .slide2 {
+            background: linear-gradient(rgba(15, 37, 55, 0.6), rgba(15, 37, 55, 0.6)), url('https://picsum.photos/id/180/1200/400') no-repeat center/cover;
+        }
+
+        .slide3 {
+            background: linear-gradient(rgba(15, 37, 55, 0.6), rgba(15, 37, 55, 0.6)), url('https://picsum.photos/id/122/1200/400') no-repeat center/cover;
+        }
+
+        /* FAQs */
+        .faq-item {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Botón Modo Oscuro */
+        .theme-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: 1px solid var(--secondary-color);
+            padding: 10px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 2000;
+        }
+
+        /* --- CHAT EN TIEMPO REAL REAL CLOUD --- */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            background: var(--bg-card);
+            border: 2px solid var(--secondary-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            display: none;
+        }
+
+        .chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .chat-body {
+            height: 220px;
+            padding: 0.8rem;
+            overflow-y: auto;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-input-area {
+            padding: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 5px;
+        }
+
+        .chat-msg {
+            padding: 6px 10px;
+            border-radius: 6px;
+            max-width: 85%;
+            font-size: 0.85rem;
+            width: fit-content;
+        }
+
+        .chat-msg.me {
+            background: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+        }
+
+        .chat-msg.other {
+            background: #e2e8f0;
+            color: #2d3748;
+            align-self: flex-start;
+        }
+
+        /* --- FOOTER REPARADO Y OPTIMIZADO --- */
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            border-top: 3px solid var(--secondary-color);
+        }
+
+        footer p {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .social-links a:hover {
+            color: var(--secondary-color);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .admin-only,
+        .student-only {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .theme-toggle-btn {
+                bottom: 80px;
+                left: auto;
+                right: 20px;
+            }
+
+            .social-links {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-placeholder">UDG</div>
+            <h1>EduNotifica <span style="font-size:0.8rem; color:var(--secondary-color);">Red UDG</span></h1>
+        </div>
+
+        <div class="user-status-bar" id="user-status-bar">
+            <span>Conectando con la nube de Firebase...</span>
+        </div>
+
+        <nav id="main-nav" style="display: none;">
+            <ul>
+                <li><a onclick="navigateTo('inicio')" id="nav-inicio" class="active-nav">Inicio</a></li>
+                <li><a onclick="navigateTo('nosotros')" id="nav-nosotros">Nosotros</a></li>
+                <li><a onclick="navigateTo('tiendita')" id="nav-tiendita" class="student-only">Trámites</a></li>
+                <li><a onclick="navigateTo('valoracion')" id="nav-valoracion">Evaluaciones</a></li>
+                <li><a onclick="navigateTo('compras')" id="nav-compras" class="student-only">Mis Compras</a></li>
+                <li><a onclick="navigateTo('admin')" id="nav-admin" class="admin-only">Panel Admin</a></li>
+                <li><a onclick="navigateTo('ayuda')" id="nav-ayuda">Ayuda & FAQ</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <div id="view-auth" class="page-view active-view">
+            <div class="card auth-box">
+                <div class="auth-toggle">
+                    <span id="tab-register" class="active-auth" onclick="switchAuthMode('register')">Registrar
+                        Cuenta</span>
+                    <span id="tab-login" onclick="switchAuthMode('login')">Ingresar</span>
+                </div>
+
+                <form id="auth-form" onsubmit="handleFirebaseAuth(event)">
+                    <div class="form-group animated-field show-field" id="group-name">
+                        <label>Nombre Completo:</label>
+                        <input type="text" id="auth-name" placeholder="Ej. Pedro Lomelí">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Institucional:</label>
+                        <input type="email" id="auth-email" required placeholder="alumno@alumnos.udeg.mx">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña SIIAU / Acceso:</label>
+                        <input type="password" id="auth-password" required placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <div class="form-group animated-field show-field" id="group-role">
+                        <label>Asignar Rol Escolar:</label>
+                        <select id="auth-role">
+                            <option value="estudiante">Estudiante / Alumno (Pregrado/Posgrado)</option>
+                            <option value="administrador">Administrador de Control Escolar</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-action" id="auth-btn">Registrar en Firebase</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-inicio" class="page-view">
+            <div class="slider-container">
+                <div class="slide active slide1">
+                    <h2>Red Universitaria de Jalisco</h2>
+                    <p>Infraestructura tecnológica EduNotifica para la consulta inmediata de avisos estructurales.</p>
+                </div>
+                <div class="slide slide2">
+                    <h2>Trámites Académicos Seguros</h2>
+                    <p>Emisión y validación de órdenes de pago, constancias y kárdex.</p>
+                </div>
+                <div class="slide slide3">
+                    <h2>Evaluación Docente Transparente</h2>
+                    <p>Tu opinión consolida la calidad educativa de nuestros centros universitarios.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Bienvenido al Ecosistema Digital Escolar</h2>
+                <p>Este prototipo implementa la lógica de comunicación sincrónica y asincrónica para la comunidad
+                    universitaria. Consulta tus pestañas superiores autorizadas para interactuar con la base de datos en
+                    tiempo real.</p>
+            </div>
+        </div>
+
+        <div id="view-nosotros" class="page-view">
+            <div class="card">
+                <h2>¿Quiénes Somos?</h2>
+                <p>La Universidad de Guadalajara es una institución benemérita, pública, laica y autónoma con una
+                    tradición educativa de más de doscientos años de historia.
+                    Hoy en día opera bajo un modelo de <b>Red Universitaria</b> que se distribuye por todo el estado de
+                    Jalisco, integrada por 19 Centros Universitarios y un Sistema de Educación Media Superior (con más
+                    de 170 planteles). Atiende a una comunidad enorme de más de <b>344 mil estudiantes</b> y se enfoca
+                    en
+                    formar profesionales de alto nivel, impulsar la investigación científica, la innovación tecnológica
+                    y la difusión de la cultura.</p>
+            </div>
+            <div class="card">
+                <h2>Misión</h2>
+                <p>La Universidad de Guadalajara es la Red Universitaria de Jalisco. Es una institución benemérita,
+                    pública, laica y autónoma, con compromiso social y vocación internacional; que satisface las
+                    necesidades educativas de nivel medio superior y superior con calidad y pertinencia. Además,
+                    promueve la investigación científica y tecnológica, la vinculación y la extensión para incidir en el
+                    desarrollo sustentable e incluyente de la sociedad, honrando los principios humanistas, la equidad y
+                    la justicia social.</p>
+            </div>
+            <div class="card">
+                <h2>Visión</h2>
+                <p>Es una Red Universitaria con reconocimiento y prestige global, incluyente, flexible y dinámica. Es
+                    líder en las transformaciones y promotora de la movilidad social. Impulsa enfoques innovadores de
+                    enseñanza-aprendizaje y para la generación del conocimiento en beneficio de la sociedad.</p>
+            </div>
+            <div class="card">
+                <h2>Políticas de Calidad</h2>
+                <p>A nivel institucional (desde la Vicerrectoría Ejecutiva), la UDG establece su compromiso con la
+                    calidad bajo la siguiente premisa fundamental:
+
+                    Nos comprometemos con la satisfacción de las expectativas de los universitarios y la sociedad.
+                    Mostramos una actitud positiva para integrarnos armónicamente con quienes nos auxilian en el
+                    cumplimiento de los fines institucionales.
+                </p>
+            </div>
+            <div class="card">
+                <h2>Ubicación Física</h2>
+                <p><b>Coordinación de Control Escolar Central</b><br>Av. Juárez N° 976, Edificio de la Rectoría
+                    General, Planta Baja, Col. Centro, Guadalajara, Jalisco, México.</p>
+            </div>
+        </div>
+
+        <div id="view-tiendita" class="page-view">
+            <div class="card">
+                <h2>Ventanilla Virtual: Solicitud de Trámites Financieros</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">De acuerdo al arancel vigente de la
+                    Universidad de Guadalajara, selecciona el documento oficial requerido:</p>
+                <div class="grid-tramites" id="tramites-container"></div>
+            </div>
+        </div>
+
+        <div id="view-compras" class="page-view">
+            <div class="card">
+                <h2>Mis Solicitudes Generadas</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Solicitud</th>
+                                <th>Trámite Académico</th>
+                                <th>Costo UdeG</th>
+                                <th>Estado de Liberación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-orders-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-valoracion" class="page-view">
+            <div class="card student-only">
+                <h2>Evaluación y Auditoría del Servicio Académico</h2>
+                <form onsubmit="saveFirebaseEvaluation(event)">
+                    <div class="form-group">
+                        <label>Elemento Escolar o Tutor Docente a Evaluar:</label>
+                        <select id="eval-target" required>
+                            <option value="Atención en Ventanillas de Control Escolar">Atención en Ventanillas de
+                                Control Escolar</option>
+                            <option value="Plataforma de Alertas SIIAU">Plataforma de Alertas SIIAU</option>
+                            <option value="Tutorías de Proyecto de Software (Cuerpo Docente)">Tutorías de Proyecto de
+                                Software (Cuerpo Docente)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Calificación:</label>
+                        <select id="eval-stars" style="color: #ecc94b; font-weight: bold;">
+                            <option value="5">★★★★★ (5 - Excelente)</option>
+                            <option value="4">★★★★☆ (4 - Bueno)</option>
+                            <option value="3">★★★☆☆ (3 - Regular)</option>
+                            <option value="2">★★☆☆☆ (2 - Deficiente)</option>
+                            <option value="1">★☆☆☆☆ (1 - Inaceptable)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Comentario u Opinión:</label>
+                        <input type="text" id="eval-comment" required
+                            placeholder="Escribe tu opinión transparente aquí...">
+                    </div>
+                    <button type="submit" class="btn-action" style="width: auto; padding: 0.5rem 2rem;">Enviar a
+                        Firestore</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Tablero Público de Opiniones de la Comunidad</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Módulo Evaluado</th>
+                                <th>Calificación</th>
+                                <th>Comentario Extraido</th>
+                            </tr>
+                        </thead>
+                        <tbody id="global-reviews-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin" class="page-view">
+            <div class="card">
+                <h2>Consola de Administración y Control Escolar</h2>
+                <p style="margin-bottom: 1rem;">Revisión y liberación de hologramas o firmas digitales para los trámites
+                    solicitados:</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Alumno</th>
+                                <th>Trámite</th>
+                                <th>Arancel</th>
+                                <th>Estado</th>
+                                <th>Acción Documental</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Mensajes Recibidos desde Formulario de Contacto</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Asunto / Mensaje</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-contact-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-ayuda" class="page-view">
+            <div class="card">
+                <h2>Sección de Preguntas Frecuentes (FAQ)</h2>
+                <div class="faq-item">
+                    <strong>¿Cuánto tiempo tarda en liberarse una constancia aprobada?</strong>
+                    <p style="color: var(--text-muted);">Una vez que el administrador cambia el estado a 'Liberado' en
+                        el panel, tu documento PDF con firma digital estará disponible de inmediato.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>¿Qué pasa si mi orden de pago aparece duplicada en el sistema?</strong>
+                    <p style="color: var(--text-muted);">No realices ninguna transacción. Envía un reporte mediante el
+                        formulario de contáctame que se encuentra abajo para corregir tu estatus.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>¿El chat en línea está activo las 24 horas?</strong>
+                    <p style="color: var(--text-muted);">Si, puedes dejar tu
+                        consulta y el personal administrativo te responderá de forma remota en cuanto se conecte.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Formulario de Contacto Institucional</h2>
+                <form onsubmit="saveContactForm(event)">
+                    <div class="form-group">
+                        <label>Nombre del Alumno / Interesado:</label>
+                        <input type="text" id="contact-name" required placeholder="Ej. Mariana González">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Electrónico de Respuesta:</label>
+                        <input type="email" id="contact-email" required placeholder="mariana@alumnos.udeg.mx">
+                    </div>
+                    <div class="form-group">
+                        <label>Asunto o Mensaje Completo:</label>
+                        <textarea rows="4" id="contact-message" required
+                            placeholder="Escribe tu duda sobre las notificaciones o trámites..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-action" style="padding: 0.7rem;">Enviar Formulario de
+                        Contacto</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chat-widget" id="chat-widget-box">
+        <div class="chat-header" onclick="toggleChatWindow()">
+            <span>💬 Canal de Comunicación</span>
+            <span>▼</span>
+        </div>
+        <div class="chat-body" id="chat-messages-container"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-text-input" placeholder="Escribe un mensaje..."
+                onkeypress="if(event.key === 'Enter') sendCloudMessage()">
+            <button class="btn-action" onclick="sendCloudMessage()"
+                style="width:auto; padding:2px 10px; background-color:var(--secondary-color); border:none;">Enviar</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Universidad de Guadalajara | Red Universitaria de Jalisco</p>
+        <div class="social-links">
+            <a href="https://www.facebook.com/udg.mx" target="_blank">📘 Facebook Oficial UDG</a>
+            <a href="https://www.linkedin.com/school/universidad-de-guadalajara_2" target="_blank">💼 LinkedIn
+                Universitario</a>
+            <a href="https://www.instagram.com/udg_oficial/" target="_blank">📸 Instagram Oficial UDG</a>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAnmMUA4z3F8uDcU0lDjowIJ7ImmO1vJCM",
+            authDomain: "edunotifica-proto.firebaseapp.com",
+            projectId: "edunotifica-proto",
+            storageBucket: "edunotifica-proto.firebasestorage.app",
+            messagingSenderId: "56175968959",
+            appId: "1:56175968959:web:25eb8fc8531887073bfc0a",
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let userData = null;
+        let authMode = 'register';
+
+        const arrayTrámites = [
+            "Constancia de Alumno Regular", "Kárdex Completo Certificado", "Reposición de Credencial Holográfica",
+            "Certificado Parcial de Estudios", "Dictamen de Revalidación UdeG", "Inscripción Ciclo Escolar",
+            "Examen Extraordinario Tipo A", "Examen de Suficiencia Global", "Baja Voluntaria de Asignatura",
+            "Seguro Facultativo IMSS Alumnos", "Taller de Competencia de Idiomas", "Curso de Nivelación de Verano",
+            "Uso de Laboratorios de Cómputo", "Compendio de Guías Académicas", "Emisión de Carta de Pasantía",
+            "Duplicado de Título Universitario", "Asesoría del Comité de Tesis", "Validación de Servicio Social",
+            "Derecho a Examen Profesional", "Seminario de Titulación Modular"
+        ];
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                db.collection("usuarios").doc(user.uid).get().then(doc => {
+                    if (doc.exists) {
+                        userData = doc.data();
+                        userData.uid = user.uid;
+                        setupUI(userData);
+                        navigateTo('inicio');
+                    }
+                });
+            } else {
+                userData = null;
+                setupUI(null);
+                navigateTo('auth');
+            }
+        });
+
+        function setupUI(user) {
+            const bar = document.getElementById('user-status-bar');
+            const nav = document.getElementById('main-nav');
+            const chatWidget = document.getElementById('chat-widget-box');
+
+            if (!user) {
+                bar.innerHTML = "🔴 Sesión Escolar Inactiva";
+                nav.style.display = "none";
+                chatWidget.style.display = "none";
+                return;
+            }
+
+            nav.style.display = "block";
+            chatWidget.style.display = "block";
+            bar.innerHTML = `🟢 <b>${user.nombre}</b> [${user.role.toUpperCase()}] <button class="btn-logout" onclick="auth.signOut()">Salir</button>`;
+
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = user.role === 'administrador' ? 'block' : 'none');
+            document.querySelectorAll('.student-only').forEach(el => el.style.display = user.role === 'estudiante' ? 'block' : 'none');
+            document.getElementById('nav-admin').style.display = user.role === 'administrador' ? 'inline-block' : 'none';
+            document.getElementById('nav-tiendita').style.display = user.role === 'estudiante' ? 'inline-block' : 'none';
+            document.getElementById('nav-compras').style.display = user.role === 'estudiante' ? 'inline-block' : 'none';
+
+            renderTiendita();
+            escucharColeccionesRealtime();
+        }
+
+        function escucharColeccionesRealtime() {
+            db.collection("mensajes").orderBy("fecha", "asc").onSnapshot(snapshot => {
+                const container = document.getElementById('chat-messages-container');
+                if (!container) return;
+                container.innerHTML = "";
+                snapshot.forEach(doc => {
+                    const msg = doc.data();
+                    const cl = msg.remitenteId === userData.uid ? 'me' : 'other';
+                    container.innerHTML += `<div class="chat-msg ${cl}"><b>${msg.autor}:</b> ${msg.texto}</div>`;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+
+            db.collection("evaluaciones").orderBy("fecha", "desc").onSnapshot(snapshot => {
+                const table = document.getElementById('global-reviews-table');
+                if (!table) return;
+                table.innerHTML = "";
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    let estrellas = "★".repeat(parseInt(data.stars)) + "☆".repeat(5 - parseInt(data.stars));
+                    table.innerHTML += `<tr><td><b>${data.autor}</b></td><td>${data.target}</td><td style="color:#ecc94b;">${estrellas}</td><td>"${data.comment}"</td></tr>`;
+                });
+            });
+
+            if (userData.role === 'administrador') {
+                db.collection("compras").onSnapshot(snapshot => {
+                    const table = document.getElementById('admin-orders-table');
+                    if (!table) return; table.innerHTML = "";
+                    snapshot.forEach(doc => {
+                        const c = doc.data();
+                        const btn = c.estado === 'Liberado' ? '✓ Listo' : `<button class="btn-action btn-sm" onclick="liberarCompraCloud('${doc.id}')">Liberar</button>`;
+                        table.innerHTML += `<tr><td>${c.usuario}</td><td>${c.tramite}</td><td>$${c.precio}.00</td><td><span class="badge ${c.estado === 'Liberado' ? 'badge-success' : 'badge-pending'}">${c.estado}</span></td><td>${btn}</td></tr>`;
+                    });
+                });
+
+                db.collection("contacto").orderBy("fecha", "desc").onSnapshot(snapshot => {
+                    const table = document.getElementById('admin-contact-table');
+                    if (!table) return; table.innerHTML = "";
+                    snapshot.forEach(doc => {
+                        const form = doc.data();
+                        table.innerHTML += `<tr><td><b>${form.nombre}</b></td><td><code>${form.correo}</code></td><td>${form.mensaje}</td></tr>`;
+                    });
+                });
+            } else {
+                db.collection("compras").where("usuario", "==", userData.nombre).onSnapshot(snapshot => {
+                    const table = document.getElementById('student-orders-table');
+                    if (!table) return; table.innerHTML = "";
+                    snapshot.forEach(doc => {
+                        const c = doc.data();
+                        table.innerHTML += `<tr><td><code>${doc.id.substring(0, 6)}</code></td><td>${c.tramite}</td><td>$${c.precio}.00</td><td><span class="badge ${c.estado === 'Liberado' ? 'badge-success' : 'badge-pending'}">${c.estado}</span></td></tr>`;
+                    });
+                });
+            }
+        }
+
+        function sendCloudMessage() {
+            const input = document.getElementById('chat-text-input');
+            const texto = input.value.trim();
+            if (texto !== "") {
+                db.collection("mensajes").add({
+                    autor: userData.nombre,
+                    remitenteId: userData.uid,
+                    texto: texto,
+                    fecha: new Date()
+                });
+                input.value = "";
+            }
+        }
+
+        function toggleChatWindow() {
+            const body = document.getElementById('chat-messages-container');
+            const input = document.querySelector('.chat-input-area');
+            const arrow = document.querySelector('.chat-header span:last-child');
+            const isOpen = body.style.display !== 'none';
+
+            body.style.display = isOpen ? 'none' : 'flex';
+            input.style.display = isOpen ? 'none' : 'flex';
+            arrow.innerText = isOpen ? '▲' : '▼';
+        }
+
+        function saveContactForm(e) {
+            e.preventDefault();
+            db.collection("contacto").add({
+                nombre: document.getElementById('contact-name').value,
+                correo: document.getElementById('contact-email').value,
+                mensaje: document.getElementById('contact-message').value,
+                fecha: new Date()
+            }).then(() => {
+                alert("¡Formulario de contacto enviado a Firestore! El personal de Control Escolar UdeG lo revisará.");
+                document.getElementById('contact-name').value = "";
+                document.getElementById('contact-email').value = "";
+                document.getElementById('contact-message').value = "";
+            });
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('tab-login').className = mode === 'login' ? 'active-auth' : '';
+            document.getElementById('tab-register').className = mode === 'register' ? 'active-auth' : '';
+
+            const groupName = document.getElementById('group-name');
+            const groupRole = document.getElementById('group-role');
+
+            if (mode === 'register') {
+                groupName.classList.add('show-field');
+                groupRole.classList.add('show-field');
+                document.getElementById('auth-btn').innerText = 'Registrar en Firebase';
+            } else {
+                groupName.classList.remove('show-field');
+                groupRole.classList.remove('show-field');
+                document.getElementById('auth-btn').innerText = 'Ingresar';
+            }
+        }
+
+        function handleFirebaseAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const role = document.getElementById('auth-role').value;
+
+            if (authMode === 'login') {
+                auth.signInWithEmailAndPassword(email, pass).catch(err => alert("Error: " + err.message));
+            } else {
+                auth.createUserWithEmailAndPassword(email, pass).then(cred => {
+                    return db.collection("usuarios").doc(cred.user.uid).set({ nombre: name || email, role: role });
+                }).catch(err => alert("Error de Registro: " + err.message));
+            }
+        }
+
+        function renderTiendita() {
+            const container = document.getElementById('tramites-container');
+            if (!container) return; container.innerHTML = "";
+            arrayTrámites.forEach((item, index) => {
+                const cost = 160 + (index * 15);
+                container.innerHTML += `
+                    <div class="item-tramite">
+                        <div>
+                            <h4 style="font-size:0.95rem; font-weight:600;">${item}</h4>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Código UDG: AR-${500 + index}</p>
+                        </div>
+                        <div>
+                            <div class="price">$${cost}.00</div>
+                            <button class="btn-action btn-sm" onclick="comprarCloud('${item}', ${cost})">Solicitar Documento</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function comprarCloud(nombre, costo) {
+            db.collection("compras").add({
+                usuario: userData.nombre,
+                tramite: nombre,
+                precio: costo,
+                estado: 'Pendiente de Liberación',
+                fecha: new Date()
+            }).then(() => alert("¡Solicitud registrada en Cloud Firestore!"));
+        }
+
+        function liberarCompraCloud(docId) {
+            db.collection("compras").doc(docId).update({ estado: 'Liberado' })
+                .then(() => alert("Trámite liberado con éxito."));
+        }
+
+        function saveFirebaseEvaluation(e) {
+            e.preventDefault();
+            db.collection("evaluaciones").add({
+                autor: userData.nombre,
+                target: document.getElementById('eval-target').value,
+                stars: document.getElementById('eval-stars').value,
+                comment: document.getElementById('eval-comment').value,
+                fecha: new Date()
+            }).then(() => {
+                document.getElementById('eval-comment').value = "";
+                alert("Evaluación publicada.");
+            });
+        }
+
+        function navigateTo(pageId) {
+            if (!auth.currentUser && pageId !== 'nosotros') pageId = 'auth';
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active-view'));
+            document.querySelectorAll('nav a').forEach(l => l.classList.remove('active-nav'));
+            document.getElementById(`view-${pageId}`).classList.add('active-view');
+            const link = document.getElementById(`nav-${pageId}`);
+            if (link) link.classList.add('active-nav');
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute("data-theme");
+            const target = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", target);
+            document.getElementById("theme-icon").innerText = target === "dark" ? "☀️" : "🌙";
+        }
+
+        let currentSlide = 0;
+        setInterval(() => {
+            const slides = document.querySelectorAll('.slide');
+            if (slides.length === 0) return;
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+    </script>
+</body>
+
+</html>

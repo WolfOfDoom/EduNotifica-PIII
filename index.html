@@ -7,7 +7,6 @@
     <link rel="icon" type="image/png" href="leo.png">
     <title>EduNotifica - Red UDG</title>
     <style>
-        /* --- VARIABLES DE DISEÑO (TEMA CLARO / OSCURO) --- */
         :root {
             --primary-color: #0f2537;
             --secondary-color: #927524;
@@ -40,7 +39,6 @@
             --badge-success-text: #9ae6b4;
         }
 
-        /* --- ESTILOS GLOBALES --- */
         * {
             margin: 0;
             padding: 0;
@@ -58,7 +56,6 @@
             flex-direction: column;
         }
 
-        /* --- HEADER Y SESIÓN --- */
         header {
             background-color: var(--primary-color);
             color: white;
@@ -92,6 +89,57 @@
             color: white;
         }
 
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 30px;
+            height: 22px;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .hamburger-btn span {
+            display: block;
+            position: absolute;
+            height: 3px;
+            width: 100%;
+            background: white;
+            border-radius: 3px;
+            opacity: 1;
+            left: 0;
+            transform: rotate(0deg);
+            transition: 0.3s ease-in-out;
+        }
+
+        .hamburger-btn span:nth-child(1) {
+            top: 0px;
+        }
+
+        .hamburger-btn span:nth-child(2) {
+            top: 9px;
+        }
+
+        .hamburger-btn span:nth-child(3) {
+            top: 18px;
+        }
+
+        .hamburger-btn.open span:nth-child(1) {
+            top: 9px;
+            transform: rotate(135deg);
+        }
+
+        .hamburger-btn.open span:nth-child(2) {
+            opacity: 0;
+            left: -40px;
+        }
+
+        .hamburger-btn.open span:nth-child(3) {
+            top: 9px;
+            transform: rotate(-135deg);
+        }
+
         .user-status-bar {
             background: rgba(255, 255, 255, 0.15);
             padding: 0.4rem 1rem;
@@ -117,6 +165,7 @@
             list-style: none;
             gap: 10px;
             margin-top: 5px;
+            align-items: center;
         }
 
         nav a {
@@ -134,6 +183,23 @@
             background-color: rgba(255, 255, 255, 0.2);
         }
 
+        .theme-toggle-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--secondary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
         .container {
             max-width: 1200px;
             margin: 2rem auto;
@@ -142,7 +208,6 @@
             width: 100%;
         }
 
-        /* --- VISTAS --- */
         .page-view {
             display: none;
         }
@@ -182,7 +247,6 @@
             padding-bottom: 0.5rem;
         }
 
-        /* --- SECCIÓN DE AUTENTICACIÓN --- */
         .auth-box {
             max-width: 450px;
             margin: 4rem auto;
@@ -225,7 +289,6 @@
             margin-bottom: 1rem;
         }
 
-        /* --- TIENDITA VIRTUAL --- */
         .grid-tramites {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -250,7 +313,6 @@
             margin: 0.6rem 0;
         }
 
-        /* --- TABLAS Y REGISTROS --- */
         .table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -293,7 +355,6 @@
             color: var(--badge-success-text);
         }
 
-        /* --- COMPONENTES GENERALES --- */
         .btn-action {
             background-color: var(--primary-color);
             color: white;
@@ -346,7 +407,6 @@
             border-radius: 4px;
         }
 
-        /* Slider de Imágenes Institucionales */
         .slider-container {
             position: relative;
             width: 100%;
@@ -388,7 +448,6 @@
             background: linear-gradient(rgba(15, 37, 55, 0.6), rgba(15, 37, 55, 0.6)), url('https://picsum.photos/id/122/1200/400') no-repeat center/cover;
         }
 
-        /* FAQs */
         .faq-item {
             background: var(--bg-main);
             padding: 1rem;
@@ -397,22 +456,6 @@
             margin-bottom: 1rem;
         }
 
-        /* Botón Modo Oscuro */
-        .theme-toggle-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            background-color: var(--primary-color);
-            color: white;
-            border: 1px solid var(--secondary-color);
-            padding: 10px 14px;
-            border-radius: 50px;
-            cursor: pointer;
-            font-weight: bold;
-            z-index: 2000;
-        }
-
-        /* --- CHAT EN TIEMPO REAL REAL CLOUD --- */
         .chat-widget {
             position: fixed;
             bottom: 20px;
@@ -424,6 +467,7 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             z-index: 2000;
             display: none;
+            overflow: hidden;
         }
 
         .chat-header {
@@ -440,12 +484,14 @@
 
         .chat-body {
             height: 220px;
+            max-height: 220px;
             padding: 0.8rem;
             overflow-y: auto;
             background: var(--bg-main);
             display: flex;
             flex-direction: column;
             gap: 8px;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
         }
 
         .chat-input-area {
@@ -453,6 +499,23 @@
             border-top: 1px solid var(--border-color);
             display: flex;
             gap: 5px;
+            max-height: 50px;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease, border-color 0.4s ease;
+        }
+
+        .chat-widget.collapsed .chat-body {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+        }
+
+        .chat-widget.collapsed .chat-input-area {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-top-color: transparent;
+            overflow: hidden;
         }
 
         .chat-msg {
@@ -475,7 +538,6 @@
             align-self: flex-start;
         }
 
-        /* --- FOOTER REPARADO Y OPTIMIZADO --- */
         footer {
             background-color: var(--primary-color);
             color: white;
@@ -524,19 +586,102 @@
 
         @media (max-width: 768px) {
             header {
-                flex-direction: column;
-                text-align: center;
+                padding: 1rem;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .hamburger-btn {
+                display: block;
+            }
+
+            .user-status-bar {
+                width: 100%;
+                justify-content: center;
+                order: 3;
+                margin-top: 10px;
+            }
+
+            nav {
+                width: 100%;
+                order: 4;
             }
 
             nav ul {
-                flex-wrap: wrap;
+                display: flex;
+                flex-direction: column;
+                max-height: 0;
+                overflow: hidden;
+                width: 100%;
+                background-color: var(--primary-color);
+                padding: 0;
+                border-top: 1px solid transparent;
+                margin-top: 10px;
+                gap: 0;
+                transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease, border-color 0.4s ease;
+            }
+
+            nav ul.open {
+                max-height: 450px;
+                padding: 0.5rem 0;
+                border-color: var(--border-color);
+            }
+
+            nav a {
+                display: block;
+                width: 100%;
+                padding: 0.75rem 1rem;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .theme-toggle-li {
+                display: flex;
                 justify-content: center;
+                padding: 0.75rem 0;
+                width: 100%;
             }
 
             .theme-toggle-btn {
-                bottom: 80px;
-                left: auto;
-                right: 20px;
+                width: 80%;
+            }
+
+            .theme-toggle-btn::after {
+                content: " Cambiar Tema";
+            }
+
+            .chat-widget {
+                bottom: 10px;
+                right: 10px;
+                width: 250px;
+            }
+
+            .chat-body {
+                height: 140px;
+                max-height: 140px;
+                padding: 0.5rem;
+            }
+
+            .chat-widget.collapsed .chat-body {
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+
+            .chat-msg {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+
+            .chat-input-area {
+                padding: 0.4rem;
+            }
+
+            .chat-input-area input {
+                padding: 0.4rem;
+                font-size: 0.8rem;
             }
 
             .social-links {
@@ -549,27 +694,38 @@
 
 <body>
 
-    <button class="theme-toggle-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
-
     <header>
         <div class="logo-container">
             <div class="logo-placeholder">UDG</div>
             <h1>EduNotifica <span style="font-size:0.8rem; color:var(--secondary-color);">Red UDG</span></h1>
         </div>
 
+        <button class="hamburger-btn" onclick="toggleMenu()" id="hamburger-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
         <div class="user-status-bar" id="user-status-bar">
             <span>Conectando...</span>
         </div>
 
         <nav id="main-nav" style="display: none;">
-            <ul>
-                <li><a onclick="navigateTo('inicio')" id="nav-inicio" class="active-nav">Inicio</a></li>
-                <li><a onclick="navigateTo('nosotros')" id="nav-nosotros">Nosotros</a></li>
-                <li><a onclick="navigateTo('tiendita')" id="nav-tiendita" class="student-only">Trámites</a></li>
-                <li><a onclick="navigateTo('valoracion')" id="nav-valoracion">Evaluaciones</a></li>
-                <li><a onclick="navigateTo('compras')" id="nav-compras" class="student-only">Mis Compras</a></li>
-                <li><a onclick="navigateTo('admin')" id="nav-admin" class="admin-only">Panel Admin</a></li>
-                <li><a onclick="navigateTo('ayuda')" id="nav-ayuda">Ayuda & FAQ</a></li>
+            <ul id="nav-list">
+                <li><a onclick="navigateTo('inicio'); closeMenuMobile();" id="nav-inicio" class="active-nav">Inicio</a>
+                </li>
+                <li><a onclick="navigateTo('nosotros'); closeMenuMobile();" id="nav-nosotros">Nosotros</a></li>
+                <li><a onclick="navigateTo('tiendita'); closeMenuMobile();" id="nav-tiendita"
+                        class="student-only">Trámites</a></li>
+                <li><a onclick="navigateTo('valoracion'); closeMenuMobile();" id="nav-valoracion">Evaluaciones</a></li>
+                <li><a onclick="navigateTo('compras'); closeMenuMobile();" id="nav-compras" class="student-only">Mis
+                        Compras</a></li>
+                <li><a onclick="navigateTo('admin'); closeMenuMobile();" id="nav-admin" class="admin-only">Panel
+                        Admin</a></li>
+                <li><a onclick="navigateTo('ayuda'); closeMenuMobile();" id="nav-ayuda">Ayuda & FAQ</a></li>
+                <li class="theme-toggle-li">
+                    <button class="theme-toggle-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+                </li>
             </ul>
         </nav>
     </header>
@@ -637,13 +793,12 @@
             <div class="card">
                 <h2>¿Quiénes Somos?</h2>
                 <p>La Universidad de Guadalajara es una institución benemérita, pública, laica y autónoma con una
-                    tradición educativa de más de doscientos años de historia.
-                    Hoy en día opera bajo un modelo de <b>Red Universitaria</b> que se distribuye por todo el estado de
-                    Jalisco, integrada por 19 Centros Universitarios y un Sistema de Educación Media Superior (con más
-                    de 170 planteles). Atiende a una comunidad enorme de más de <b>344 mil estudiantes</b> y se enfoca
-                    en
-                    formar profesionales de alto nivel, impulsar la investigación científica, la innovación tecnológica
-                    y la difusión de la cultura.</p>
+                    tradición educativa de más de doscientos años de historia. Hoy en día opera bajo un modelo de <b>Red
+                        Universitaria</b> que se distribuye por todo el estado de Jalisco, integrada por 19 Centros
+                    Universitarios y un Sistema de Educación Media Superior (con más de 170 planteles). Atiende a una
+                    comunidad enorme de más de <b>344 mil estudiantes</b> y se enfoca en formar profesionales de alto
+                    nivel, impulsar la investigación científica, la innovación tecnológica y la difusión de la cultura.
+                </p>
             </div>
             <div class="card">
                 <h2>Misión</h2>
@@ -663,17 +818,14 @@
             <div class="card">
                 <h2>Políticas de Calidad</h2>
                 <p>A nivel institucional (desde la Vicerrectoría Ejecutiva), la UDG establece su compromiso con la
-                    calidad bajo la siguiente premisa fundamental:
-
-                    Nos comprometemos con la satisfacción de las expectativas de los universitarios y la sociedad.
-                    Mostramos una actitud positiva para integrarnos armónicamente con quienes nos auxilian en el
-                    cumplimiento de los fines institucionales.
-                </p>
+                    calidad bajo la siguiente premisa fundamental: Nos comprometemos con la satisfacción de las
+                    expectativas de los universitarios y la sociedad. Mostramos una actitud positiva para integrarnos
+                    armónicamente con quienes nos auxilian en el cumplimiento de los fines institucionales.</p>
             </div>
             <div class="card">
                 <h2>Ubicación Física</h2>
-                <p><b>Coordinación de Control Escolar Central</b><br>Av. Juárez N° 976, Edificio de la Rectoría
-                    General, Planta Baja, Col. Centro, Guadalajara, Jalisco, México.</p>
+                <p><b>Coordinación de Control Escolar Central</b><br>Av. Juárez N° 976, Edificio de la Rectoría General,
+                    Planta Baja, Col. Centro, Guadalajara, Jalisco, México.</p>
             </div>
         </div>
 
@@ -809,8 +961,8 @@
                 </div>
                 <div class="faq-item">
                     <strong>¿El chat en línea está activo las 24 horas?</strong>
-                    <p style="color: var(--text-muted);">Si, puedes dejar tu
-                        consulta y el personal administrativo te responderá de forma remota en cuanto se conecte.</p>
+                    <p style="color: var(--text-muted);">Si, puedes dejar tu consulta y el personal administrativo te
+                        responderá de forma remota en cuanto se conecte.</p>
                 </div>
             </div>
 
@@ -1006,14 +1158,10 @@
         }
 
         function toggleChatWindow() {
-            const body = document.getElementById('chat-messages-container');
-            const input = document.querySelector('.chat-input-area');
+            const widget = document.getElementById('chat-widget-box');
             const arrow = document.querySelector('.chat-header span:last-child');
-            const isOpen = body.style.display !== 'none';
-
-            body.style.display = isOpen ? 'none' : 'flex';
-            input.style.display = isOpen ? 'none' : 'flex';
-            arrow.innerText = isOpen ? '▲' : '▼';
+            widget.classList.toggle('collapsed');
+            arrow.innerText = widget.classList.contains('collapsed') ? '▲' : '▼';
         }
 
         function saveContactForm(e) {
@@ -1121,6 +1269,18 @@
             document.getElementById(`view-${pageId}`).classList.add('active-view');
             const link = document.getElementById(`nav-${pageId}`);
             if (link) link.classList.add('active-nav');
+        }
+
+        function toggleMenu() {
+            document.getElementById('nav-list').classList.toggle('open');
+            document.getElementById('hamburger-btn').classList.toggle('open');
+        }
+
+        function closeMenuMobile() {
+            if (window.innerWidth <= 768) {
+                document.getElementById('nav-list').classList.remove('open');
+                document.getElementById('hamburger-btn').classList.remove('open');
+            }
         }
 
         function toggleTheme() {

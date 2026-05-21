@@ -4,14 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduNotifica UdeG - Sistema en la Nube con Firebase</title>
+    <link rel="icon" type="image/png" href="leo.png">
+    <title>EduNotifica - Red UDG</title>
     <style>
         /* --- VARIABLES DE DISEÑO (TEMA CLARO / OSCURO) --- */
         :root {
             --primary-color: #0f2537;
-            /* Inspirado en el azul institucional UdeG */
             --secondary-color: #927524;
-            /* Dorado Universitario UdeG */
             --accent-color: #319795;
             --bg-main: #f7fafc;
             --bg-card: #ffffff;
@@ -588,11 +587,11 @@
                 <form id="auth-form" onsubmit="handleFirebaseAuth(event)">
                     <div class="form-group animated-field show-field" id="group-name">
                         <label>Nombre Completo:</label>
-                        <input type="text" id="auth-name" placeholder="Ej. Pedro Lomelí">
+                        <input type="text" id="auth-name" placeholder="Ej. Jahir Cruz">
                     </div>
                     <div class="form-group">
                         <label>Correo Institucional:</label>
-                        <input type="email" id="auth-email" required placeholder="alumno@alumnos.udeg.mx">
+                        <input type="email" id="auth-email" required placeholder="alumno@alumnos.udg.mx">
                     </div>
                     <div class="form-group">
                         <label>Contraseña SIIAU / Acceso:</label>
@@ -696,7 +695,7 @@
                             <tr>
                                 <th>ID Solicitud</th>
                                 <th>Trámite Académico</th>
-                                <th>Costo UdeG</th>
+                                <th>Costo UDG</th>
                                 <th>Estado de Liberación</th>
                             </tr>
                         </thead>
@@ -735,8 +734,7 @@
                         <input type="text" id="eval-comment" required
                             placeholder="Escribe tu opinión transparente aquí...">
                     </div>
-                    <button type="submit" class="btn-action" style="width: auto; padding: 0.5rem 2rem;">Enviar a
-                        Firestore</button>
+                    <button type="submit" class="btn-action" style="width: auto; padding: 0.5rem 2rem;">Enviar</button>
                 </form>
             </div>
 
@@ -821,11 +819,11 @@
                 <form onsubmit="saveContactForm(event)">
                     <div class="form-group">
                         <label>Nombre del Alumno / Interesado:</label>
-                        <input type="text" id="contact-name" required placeholder="Ej. Mariana González">
+                        <input type="text" id="contact-name" required placeholder="Ej. Itzy Martínez">
                     </div>
                     <div class="form-group">
                         <label>Correo Electrónico de Respuesta:</label>
-                        <input type="email" id="contact-email" required placeholder="mariana@alumnos.udeg.mx">
+                        <input type="email" id="contact-email" required placeholder="itzymtz115@alumnos.udg.mx">
                     </div>
                     <div class="form-group">
                         <label>Asunto o Mensaje Completo:</label>
@@ -887,7 +885,7 @@
 
         const arrayTrámites = [
             "Constancia de Alumno Regular", "Kárdex Completo Certificado", "Reposición de Credencial Holográfica",
-            "Certificado Parcial de Estudios", "Dictamen de Revalidación UdeG", "Inscripción Ciclo Escolar",
+            "Certificado Parcial de Estudios", "Dictamen de Revalidación UDG", "Inscripción Ciclo Escolar",
             "Examen Extraordinario Tipo A", "Examen de Suficiencia Global", "Baja Voluntaria de Asignatura",
             "Seguro Facultativo IMSS Alumnos", "Taller de Competencia de Idiomas", "Curso de Nivelación de Verano",
             "Uso de Laboratorios de Cómputo", "Compendio de Guías Académicas", "Emisión de Carta de Pasantía",
@@ -1026,7 +1024,7 @@
                 mensaje: document.getElementById('contact-message').value,
                 fecha: new Date()
             }).then(() => {
-                alert("¡Formulario de contacto enviado a Firestore! El personal de Control Escolar UdeG lo revisará.");
+                alert("¡Formulario de contacto enviado! El personal de Control Escolar UDG lo revisará.");
                 document.getElementById('contact-name').value = "";
                 document.getElementById('contact-email').value = "";
                 document.getElementById('contact-message').value = "";
@@ -1094,7 +1092,7 @@
                 precio: costo,
                 estado: 'Pendiente de Liberación',
                 fecha: new Date()
-            }).then(() => alert("¡Solicitud registrada en Cloud Firestore!"));
+            }).then(() => alert("¡Solicitud registrada!"));
         }
 
         function liberarCompraCloud(docId) {

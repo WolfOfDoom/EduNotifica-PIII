@@ -98,6 +98,7 @@
             height: 22px;
             position: relative;
             z-index: 1001;
+            flex-shrink: 0;
         }
 
         .hamburger-btn span {
@@ -468,6 +469,7 @@
             z-index: 2000;
             display: none;
             overflow: hidden;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.3s ease;
         }
 
         .chat-header {
@@ -558,25 +560,35 @@
 
         .social-links {
             display: flex;
+            gap: 12px;
             justify-content: center;
+            margin-top: 10px;
+        }
+
+        .social-badge {
+            display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .social-links a {
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
             color: white;
+            transition: all 0.2s ease-in-out;
             text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            padding: 4px 8px;
-            border-radius: 4px;
-            transition: color 0.2s, background-color 0.2s;
         }
 
-        .social-links a:hover {
-            color: var(--secondary-color);
-            background-color: rgba(255, 255, 255, 0.05);
+        .social-badge:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .social-badge svg {
+            display: block;
+            margin: 0;
         }
 
         .admin-only,
@@ -591,6 +603,15 @@
                 flex-wrap: wrap;
                 justify-content: space-between;
                 align-items: center;
+            }
+
+            .logo-container h1 {
+                font-size: 1.1rem;
+            }
+
+            .logo-container h1 span {
+                font-size: 0.7rem !important;
+                display: block;
             }
 
             .hamburger-btn {
@@ -645,34 +666,89 @@
             }
 
             .theme-toggle-btn {
-                width: 80%;
+                width: 10%;
             }
 
-            .theme-toggle-btn::after {
-                content: " Cambiar Tema";
+
+            .table-responsive table,
+            .table-responsive thead,
+            .table-responsive tbody,
+            .table-responsive th,
+            .table-responsive td,
+            .table-responsive tr {
+                display: block;
+                width: 100%;
             }
 
-            .chat-widget {
+            .table-responsive thead {
+                display: none;
+            }
+
+            .table-responsive tr {
+                margin-bottom: 15px;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 12px;
+                background: var(--bg-card);
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            }
+
+            .table-responsive td {
+                text-align: left;
+                padding: 6px 0;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                font-size: 0.85rem;
+            }
+
+            [data-theme="dark"] .table-responsive td {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .table-responsive td:last-child {
+                border-bottom: none;
+                margin-top: 4px;
+            }
+
+            .chat-widget.collapsed {
+                bottom: 15px;
+                right: 15px;
+                width: 55px;
+                height: 55px;
+                border-radius: 50%;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            .chat-widget.collapsed .chat-header {
+                padding: 0;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.4rem;
+                background: var(--secondary-color);
+                border-radius: 50%;
+            }
+
+            .chat-widget.collapsed .chat-text-label,
+            .chat-widget.collapsed .chat-header span:last-child {
+                display: none;
+            }
+
+            .chat-widget:not(.collapsed) {
                 bottom: 10px;
                 right: 10px;
-                width: 250px;
+                width: 290px;
             }
 
             .chat-body {
-                height: 140px;
-                max-height: 140px;
+                height: 160px;
+                max-height: 160px;
                 padding: 0.5rem;
             }
 
-            .chat-widget.collapsed .chat-body {
-                max-height: 0;
-                padding-top: 0;
-                padding-bottom: 0;
-            }
-
             .chat-msg {
-                padding: 4px 8px;
-                font-size: 0.75rem;
+                padding: 5px 9px;
+                font-size: 0.8rem;
             }
 
             .chat-input-area {
@@ -685,8 +761,16 @@
             }
 
             .social-links {
-                flex-direction: column;
-                gap: 8px;
+                flex-direction: row;
+                justify-content: center;
+                gap: 16px;
+                width: 100%;
+            }
+
+            .social-badge {
+                width: 40px;
+                height: 40px;
+                justify-content: center;
             }
         }
     </style>
@@ -811,13 +895,13 @@
             </div>
             <div class="card">
                 <h2>Visión</h2>
-                <p>Es una Red Universitaria con reconocimiento y prestige global, incluyente, flexible y dinámica. Es
+                <p>Es una Red Universitaria con recognition y prestige global, incluyente, flexible y dinámica. Es
                     líder en las transformaciones y promotora de la movilidad social. Impulsa enfoques innovadores de
                     enseñanza-aprendizaje y para la generación del conocimiento en beneficio de la sociedad.</p>
             </div>
             <div class="card">
                 <h2>Políticas de Calidad</h2>
-                <p>A nivel institucional (desde la Vicerrectoría Ejecutiva), la UDG establece su compromiso con la
+                <p>A nivel institucional (desde la Vicerrectoría Ejecutiva), la UDG establishes su compromiso con la
                     calidad bajo la siguiente premisa fundamental: Nos comprometemos con la satisfacción de las
                     expectativas de los universitarios y la sociedad. Mostramos una actitud positiva para integrarnos
                     armónicamente con quienes nos auxilian en el cumplimiento de los fines institucionales.</p>
@@ -990,10 +1074,10 @@
 
     </div>
 
-    <div class="chat-widget" id="chat-widget-box">
+    <div class="chat-widget collapsed" id="chat-widget-box">
         <div class="chat-header" onclick="toggleChatWindow()">
-            <span>💬 Canal de Comunicación</span>
-            <span>▼</span>
+            <span>💬<span class="chat-text-label"> Canal de Comunicación</span></span>
+            <span class="chat-arrow">▼</span>
         </div>
         <div class="chat-body" id="chat-messages-container"></div>
         <div class="chat-input-area">
@@ -1007,10 +1091,27 @@
     <footer>
         <p>© 2026 Universidad de Guadalajara | Red Universitaria de Jalisco</p>
         <div class="social-links">
-            <a href="https://www.facebook.com/udg.mx" target="_blank">📘 Facebook Oficial UDG</a>
-            <a href="https://www.linkedin.com/school/universidad-de-guadalajara_2" target="_blank">💼 LinkedIn
-                Universitario</a>
-            <a href="https://www.instagram.com/udg_oficial/" target="_blank">📸 Instagram Oficial UDG</a>
+            <a href="https://www.facebook.com/udg.mx" target="_blank" class="social-badge" title="Facebook">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+            </a>
+
+            <a href="https://www.linkedin.com/school/universidad-de-guadalajara_2" target="_blank" class="social-badge"
+                title="LinkedIn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M22.23 0H1.77C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.2 0 22.23 0zM7.12 20.45H3.56V9H7.12v11.45zM5.34 7.43c-1.14 0-2.06-.92-2.06-2.06 0-1.14.92-2.06 2.06-2.06 1.14 0 2.06.92 2.06 2.06 0 1.14-.92 2.06-2.06 2.06zm15.11 13.02h-3.56v-5.6c0-1.34-.03-3.05-1.86-3.05-1.86 0-2.14 1.45-2.14 2.95v5.7h-3.56V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29z" />
+                </svg>
+            </a>
+
+            <a href="https://www.instagram.com/udg_oficial" target="_blank" class="social-badge" title="Instagram">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+                </svg>
+            </a>
         </div>
     </footer>
 
@@ -1019,6 +1120,24 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
     <script>
+        const savedTheme = localStorage.getItem("theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const themeIcon = document.getElementById("theme-icon");
+            if (themeIcon) {
+                themeIcon.innerText = savedTheme === "dark" ? "☀️" : "🌙";
+            }
+        });
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute("data-theme");
+            const target = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", target);
+            localStorage.setItem("theme", target);
+            document.getElementById("theme-icon").innerText = target === "dark" ? "☀️" : "🌙";
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyAnmMUA4z3F8uDcU0lDjowIJ7ImmO1vJCM",
             authDomain: "edunotifica-proto.firebaseapp.com",
@@ -1159,7 +1278,8 @@
 
         function toggleChatWindow() {
             const widget = document.getElementById('chat-widget-box');
-            const arrow = document.querySelector('.chat-header span:last-child');
+            const arrow = document.querySelector('.chat-arrow');
+
             widget.classList.toggle('collapsed');
             arrow.innerText = widget.classList.contains('collapsed') ? '▲' : '▼';
         }
@@ -1281,13 +1401,6 @@
                 document.getElementById('nav-list').classList.remove('open');
                 document.getElementById('hamburger-btn').classList.remove('open');
             }
-        }
-
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute("data-theme");
-            const target = current === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", target);
-            document.getElementById("theme-icon").innerText = target === "dark" ? "☀️" : "🌙";
         }
 
         let currentSlide = 0;
